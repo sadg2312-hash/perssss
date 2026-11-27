@@ -312,8 +312,8 @@ del _auth
 
 def default_variants() -> dict:
     return {
-        "vless": {"enabled": True, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["vless-xhttp-packet-up"]},
-        "trojan": {"enabled": False, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["trojan-xhttp-packet-up"]},
+        "vless": {"enabled": False, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["vless-xhttp-packet-up"]},
+        "trojan": {"enabled": True, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["trojan-xhttp-packet-up"]},
     }
 
 def sanitize_variant(v: dict | None, auth: str) -> dict:
@@ -333,7 +333,7 @@ def sanitize_variants(variants: dict | None) -> dict:
     variants = variants or {}
     result = {auth: sanitize_variant(variants.get(auth), auth) for auth in AUTH_TYPES}
     if not any(result[a]["enabled"] for a in AUTH_TYPES):
-        result["vless"]["enabled"] = True  # حداقل یکی باید فعال بمونه
+        result["trojan"]["enabled"] = True  # حداقل یکی باید فعال بمونه
     return result
 
 def variants_from_legacy(protocol: str, fingerprint: str, alpn: str) -> dict:
