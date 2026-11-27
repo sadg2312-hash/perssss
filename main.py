@@ -294,7 +294,7 @@ FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", 
 DEFAULT_FINGERPRINT = "chrome"
 
 # لیست بسته‌ی ALPNهای قابل‌انتخاب (دیگه فیلد آزاد نیست) — مستقل برای هر پروتکل انتخاب می‌شه
-ALPN_OPTIONS = ("h3", "h2", "http/1.1", "h3,h2,http/1.1", "h3,h2", "h2,http/1.1")
+ALPN_OPTIONS = ("h2,http/1.1",)
 
 # پیش‌فرض ALPN بر اساس نوع ترابرد، وقتی کاربر مقدار انتخاب نکرده (auth روی این تاثیری نداره)
 DEFAULT_ALPN_BY_PROTOCOL = {}
