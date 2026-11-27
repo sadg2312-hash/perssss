@@ -266,8 +266,8 @@ MIN_PORT, MAX_PORT = 1, 65535
 AUTH_TYPES = ("vless", "trojan")
 DEFAULT_AUTH = "vless"
 
-TRANSPORTS = ("xhttp-packet-up",)
-DEFAULT_TRANSPORT = "xhttp-packet-up"
+TRANSPORTS = ("ws", "xhttp-packet-up", "xhttp-stream-up")
+DEFAULT_TRANSPORT = "ws"
 
 PROTOCOLS = tuple(f"{a}-{t}" for a in AUTH_TYPES for t in TRANSPORTS)
 DEFAULT_PROTOCOL = f"{DEFAULT_AUTH}-{DEFAULT_TRANSPORT}"
@@ -299,7 +299,9 @@ ALPN_OPTIONS = ("h3", "h2", "http/1.1", "h3,h2,http/1.1", "h3,h2", "h2,http/1.1"
 # پیش‌فرض ALPN بر اساس نوع ترابرد، وقتی کاربر مقدار انتخاب نکرده (auth روی این تاثیری نداره)
 DEFAULT_ALPN_BY_PROTOCOL = {}
 for _auth in AUTH_TYPES:
+    DEFAULT_ALPN_BY_PROTOCOL[f"{_auth}-ws"] = "http/1.1"
     DEFAULT_ALPN_BY_PROTOCOL[f"{_auth}-xhttp-packet-up"] = "h2,http/1.1"
+    DEFAULT_ALPN_BY_PROTOCOL[f"{_auth}-xhttp-stream-up"] = "h2,http/1.1"
 del _auth
 
 # ═══════════════════ ساختار «variants» — هر لینک می‌تونه هم‌زمان هم VLESS هم Trojan ═══════════════════
@@ -312,10 +314,10 @@ del _auth
 
 def default_variants() -> dict:
     return {
-        "vless": {"enabled": True, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["vless-xhttp-packet-up"]},
-        "trojan": {"enabled": False, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["trojan-xhttp-packet-up"]},
+        "vless": {"enabled": True, "transport": DEFAULT_TRANSPORT, "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["vless-ws"]},
+        "trojan": {"enabled": False, "transport": DEFAULT_TRANSPORT, "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["trojan-ws"]},
     }
-    
+
 def sanitize_variant(v: dict | None, auth: str) -> dict:
     v = v or {}
     transport = str(v.get("transport") or DEFAULT_TRANSPORT).strip().lower()
@@ -406,9 +408,10 @@ COUNTRIES = {
     "ir": {"name": "Iran",          "flag": "🇮🇷"},
     "br": {"name": "Brazil",        "flag": "🇧🇷"},
     "be": {"name": "Belgium",       "flag": "🇧🇪"},
+    "il": {"name": "Israel",        "flag": "🇮🇱"},
 }
 
-MAX_NODES = 17
+MAX_NODES = 19
 
 NODE_SETTINGS_KEYS = (
     "panel_role",
@@ -4866,6 +4869,8 @@ body[dir="rtl"]{direction:rtl;text-align:right}
                 <option value="15">15 - 🇦🇪 UAE</option>
                 <option value="16">16 - 🇰🇷 South Korea</option>
                 <option value="17">17 - 🇧🇷 Brazil</option>
+                <option value="18">18 - 🇹🇷 Turkey</option>
+                <option value="19">19 - 🇮🇱 Israel</option>
               </select>
               <div style="font-size:10px;color:var(--text3);margin-top:4px">توی پنل Master، توی کدوم اسلات قرار داری؟</div>
             </div>
