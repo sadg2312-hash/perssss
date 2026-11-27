@@ -266,8 +266,8 @@ MIN_PORT, MAX_PORT = 1, 65535
 AUTH_TYPES = ("vless", "trojan")
 DEFAULT_AUTH = "vless"
 
-TRANSPORTS = ("ws", "xhttp-packet-up", "xhttp-stream-up")
-DEFAULT_TRANSPORT = "ws"
+TRANSPORTS = ("xhttp-packet-up",)
+DEFAULT_TRANSPORT = "xhttp-packet-up"
 
 PROTOCOLS = tuple(f"{a}-{t}" for a in AUTH_TYPES for t in TRANSPORTS)
 DEFAULT_PROTOCOL = f"{DEFAULT_AUTH}-{DEFAULT_TRANSPORT}"
@@ -299,9 +299,7 @@ ALPN_OPTIONS = ("h3", "h2", "http/1.1", "h3,h2,http/1.1", "h3,h2", "h2,http/1.1"
 # پیش‌فرض ALPN بر اساس نوع ترابرد، وقتی کاربر مقدار انتخاب نکرده (auth روی این تاثیری نداره)
 DEFAULT_ALPN_BY_PROTOCOL = {}
 for _auth in AUTH_TYPES:
-    DEFAULT_ALPN_BY_PROTOCOL[f"{_auth}-ws"] = "http/1.1"
     DEFAULT_ALPN_BY_PROTOCOL[f"{_auth}-xhttp-packet-up"] = "h2,http/1.1"
-    DEFAULT_ALPN_BY_PROTOCOL[f"{_auth}-xhttp-stream-up"] = "h2,http/1.1"
 del _auth
 
 # ═══════════════════ ساختار «variants» — هر لینک می‌تونه هم‌زمان هم VLESS هم Trojan ═══════════════════
@@ -314,10 +312,10 @@ del _auth
 
 def default_variants() -> dict:
     return {
-        "vless": {"enabled": True, "transport": DEFAULT_TRANSPORT, "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["vless-ws"]},
-        "trojan": {"enabled": False, "transport": DEFAULT_TRANSPORT, "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["trojan-ws"]},
+        "vless": {"enabled": True, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["vless-xhttp-packet-up"]},
+        "trojan": {"enabled": False, "transport": "xhttp-packet-up", "fingerprint": DEFAULT_FINGERPRINT, "alpn": DEFAULT_ALPN_BY_PROTOCOL["trojan-xhttp-packet-up"]},
     }
-
+    
 def sanitize_variant(v: dict | None, auth: str) -> dict:
     v = v or {}
     transport = str(v.get("transport") or DEFAULT_TRANSPORT).strip().lower()
