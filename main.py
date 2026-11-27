@@ -358,15 +358,17 @@ def variants_to_legacy(variants: dict) -> tuple[str, str, str]:
     return DEFAULT_PROTOCOL, DEFAULT_FINGERPRINT, ""
 
 def variants_from_body(body: dict, base: dict | None = None) -> dict:
-    """بدنه‌ی JSON درخواست (فیلدهای vless_enabled/vless_transport/... و trojan_*) رو
-    به ساختار variants تبدیل می‌کنه. base مقادیر پیش‌فرض/موجود رو برای فیلدهایی که
-    توی body نیومدن فراهم می‌کنه (برای PATCH جزئی)."""
+    """فقط تروجان مجاز است — VLESS کاملاً غیرفعال شده."""
     base = base or default_variants()
     result = {}
     for auth in AUTH_TYPES:
         cur = dict(base.get(auth, {}))
-        if f"{auth}_enabled" in body:
-            cur["enabled"] = bool(body.get(f"{auth}_enabled"))
+        # فقط trojan رو قبول کن، vless رو همیشه False بذار
+        if auth == "trojan":
+            cur["enabled"] = True
+        else:
+            cur["enabled"] = False
+            
         if f"{auth}_transport" in body:
             cur["transport"] = body.get(f"{auth}_transport")
         if f"{auth}_fingerprint" in body:
@@ -1136,10 +1138,9 @@ def link_for_variant(link: dict, uid: str, auth: str, address: str = None) -> st
 def links_for_all_variants(link: dict, uid: str, address: str = None) -> list[str]:
     """برای هر auth فعال روی این لینک، یک share-link می‌سازه (ممکنه ۱ یا ۲ تا خروجی بده)."""
     out = []
-    for auth in AUTH_TYPES:
-        share_link = link_for_variant(link, uid, auth, address=address)
-        if share_link:
-            out.append(share_link)
+    share_link = link_for_variant(link, uid, "trojan", address=address)
+    if share_link:
+        out.append(share_link)
     return out
 
 def uptime() -> str:
